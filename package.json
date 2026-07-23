@@ -1,0 +1,9 @@
+{
+  "name": "energetics-feedback",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "resend": "^4.5.1"
+  }
+}

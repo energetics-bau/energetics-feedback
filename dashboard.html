@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard – Energetics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink:    #141619; --ink-600:#2c3035; --cream:#eef0ea; --cream-50:#f6f7f3;
+  --cream-200:#e2e5da; --accent:#a18568; --tan-100:#e8dac0; --tan-700:#6e5836;
+  --gray:#666666; --border:#d5d6d0;
+  --font-d:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --font-s:'Inter',ui-sans-serif,system-ui,sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --green:#22863a; --amber:#a18568; --red:#c0392b;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:var(--font-s);background:var(--cream);color:var(--ink);font-size:15px;line-height:1.5;min-height:100vh}
+h1,h2,h3,h4{font-family:var(--font-d);font-weight:700;text-transform:uppercase;letter-spacing:-0.02em}
+
+/* ── Header ── */
+.hdr{background:var(--ink);height:64px;display:flex;align-items:center;padding:0 32px;gap:16px;position:sticky;top:0;z-index:50}
+.hdr-logo{height:19px;width:auto}
+.hdr-sep{width:1px;height:24px;background:rgba(255,255,255,.15)}
+.hdr-title{font-family:var(--font-s);font-size:10px;font-weight:400;text-transform:uppercase;letter-spacing:0.2em;color:rgba(255,255,255,.4)}
+.hdr-title::before{content:'// '}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.hdr-count{font-family:var(--font-d);font-size:12px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:0.05em}
+.btn-logout{font-family:var(--font-s);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.15em;color:rgba(255,255,255,.4);background:transparent;border:1px solid rgba(255,255,255,.15);border-radius:2px;padding:6px 12px;cursor:pointer;transition:all .2s}
+.btn-logout:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+
+/* ── Login overlay ── */
+.overlay{position:fixed;inset:0;background:rgba(20,22,25,.85);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center}
+.overlay.hidden{display:none}
+.login-card{background:#fff;border:1px solid var(--border);border-radius:8px;width:340px;overflow:hidden;box-shadow:0 32px 80px rgba(20,22,25,.3)}
+.login-top{background:var(--ink);padding:28px 28px 24px}
+.login-logo{height:18px;margin-bottom:16px}
+.login-top h2{color:#fff;font-size:1.1rem}
+.login-top p{color:rgba(255,255,255,.45);font-size:12px;margin-top:6px;font-family:var(--font-s);font-weight:400;text-transform:none;letter-spacing:0}
+.login-body{padding:24px 28px}
+.login-body label{font-family:var(--font-s);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.18em;color:var(--gray);display:block;margin-bottom:7px}
+.login-body input{width:100%;padding:12px 14px;font-family:var(--font-s);font-size:14px;background:var(--cream-50);border:1px solid var(--border);border-radius:4px;outline:none;color:var(--ink);transition:border-color .18s}
+.login-body input:focus{border-color:var(--ink);background:#fff}
+.login-body button{margin-top:12px;width:100%;padding:13px;font-family:var(--font-d);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.15em;background:var(--ink);color:#fff;border:none;border-radius:2px;cursor:pointer;transition:background .2s}
+.login-body button:hover{background:var(--ink-600)}
+.login-err{display:none;margin-top:10px;font-size:12px;color:#b91c1c;align-items:center;gap:6px}
+.login-err.show{display:flex}
+
+/* ── Page ── */
+.page{max-width:1200px;margin-inline:auto;padding:36px 24px 64px}
+
+/* ── KPI row ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+@media(max-width:680px){.kpi-row{grid-template-columns:1fr 1fr}}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:6px;padding:22px 20px 18px;position:relative;overflow:hidden}
+.kpi-accent{position:absolute;top:0;left:0;right:0;height:3px;background:var(--ink)}
+.kpi-accent.green{background:var(--green)}
+.kpi-accent.amber{background:var(--accent)}
+.kpi-eyebrow{font-family:var(--font-s);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.18em;color:var(--gray);margin-bottom:10px;display:block}
+.kpi-val{font-family:var(--font-d);font-size:2rem;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-0.03em}
+.kpi-unit{font-size:1rem;font-weight:500;color:var(--gray);margin-left:2px}
+.kpi-sub{font-size:11px;color:var(--gray);margin-top:6px}
+
+/* ── Grid ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+
+/* ── Cards ── */
+.panel{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--border)}
+.panel-title{font-family:var(--font-s);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.18em;color:var(--gray)}
+.panel-title::before{content:'// '}
+.panel-meta{font-size:11px;color:var(--gray)}
+.panel-body{padding:20px 22px}
+
+/* ── Mood / Rec bars ── */
+.dist-list{display:flex;flex-direction:column;gap:11px}
+.dist-row{display:grid;grid-template-columns:130px 1fr 36px;align-items:center;gap:10px}
+.dist-label{font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dist-track{height:8px;background:var(--cream-200);border-radius:999px;overflow:hidden}
+.dist-fill{height:100%;border-radius:999px;background:var(--ink);transition:width .8s var(--ease)}
+.dist-fill.amber{background:var(--accent)}
+.dist-fill.red{background:var(--red)}
+.dist-count{font-family:var(--font-d);font-size:11px;font-weight:700;color:var(--gray);text-align:right}
+
+/* ── Category score bars ── */
+.cat-score-list{display:flex;flex-direction:column;gap:14px}
+.cat-score-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.cat-score-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:5px}
+.cat-track{height:6px;background:var(--cream-200);border-radius:999px;overflow:hidden}
+.cat-fill{height:100%;border-radius:999px;background:var(--ink);transition:width .8s var(--ease)}
+.cat-val{font-family:var(--font-d);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.cat-val span{font-size:10px;font-weight:400;color:var(--gray)}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-family:var(--font-s);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.15em;color:var(--gray);padding:10px 14px;border-bottom:1px solid var(--border);text-align:left;background:var(--cream-50);white-space:nowrap}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--cream-200);font-size:13px;color:var(--ink);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.data-row{cursor:pointer;transition:background .15s}
+.tbl tr.data-row:hover td{background:var(--cream-50)}
+.tbl tr.detail-row td{padding:0;background:var(--cream-50)}
+.detail-inner{padding:16px 14px 20px;display:none;border-bottom:1px solid var(--border)}
+.detail-inner.open{display:block}
+
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap}
+.badge-green{background:#dcf0e0;color:#22863a}
+.badge-amber{background:#f5ead9;color:#8a5c25}
+.badge-red{background:#fde8e8;color:#c0392b}
+.badge-gray{background:var(--cream-200);color:var(--gray)}
+
+.mood-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.md-5{background:#22863a}.md-4{background:#4a9a5e}.md-3{background:#a18568}.md-2{background:#e07030}.md-1{background:#c0392b}
+
+.detail-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.detail-cat{background:#fff;border:1px solid var(--border);border-radius:4px;padding:10px 12px}
+.detail-cat-name{font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px}
+.detail-cat-val{font-size:12px;font-weight:700;color:var(--ink)}
+
+.detail-text-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.detail-text-box{background:#fff;border:1px solid var(--border);border-radius:4px;padding:12px}
+.detail-text-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--accent);margin-bottom:6px}
+.detail-text-label::before{content:'// '}
+.detail-text-content{font-size:12px;color:var(--ink);line-height:1.65}
+.detail-text-empty{color:var(--gray);font-style:italic}
+
+/* ── Toolbar ── */
+.tbl-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--cream-50)}
+.tbl-search{font-family:var(--font-s);font-size:13px;padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:4px;outline:none;color:var(--ink);width:220px;transition:border-color .18s}
+.tbl-search:focus{border-color:var(--ink)}
+.btn-csv{font-family:var(--font-d);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;background:var(--ink);color:#fff;border:none;border-radius:2px;padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s}
+.btn-csv:hover{background:var(--ink-600)}
+
+/* ── Loading / Empty ── */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 32px;color:var(--gray)}
+.spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:48px 32px;color:var(--gray)}
+.empty h3{font-size:1rem;margin-bottom:8px;color:var(--ink)}
+.empty p{font-size:13px}
+
+/* ── Expand chevron ── */
+.chevron{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid var(--border);border-radius:2px;color:var(--gray);transition:transform .2s,background .2s}
+.chevron.open{transform:rotate(180deg);background:var(--ink);border-color:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- Login overlay -->
+<div class="overlay" id="overlay">
+  <div class="login-card">
+    <div class="login-top">
+      <img src="assets/logo-energetics-wordmark-white.png" alt="Energetics" class="login-logo"/>
+      <h2>Bewertungs-Dashboard</h2>
+      <p>Interner Bereich — bitte anmelden</p>
+    </div>
+    <div class="login-body">
+      <label for="pw">Passwort</label>
+      <input type="password" id="pw" placeholder="••••••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') login()"/>
+      <button onclick="login()">Anmelden</button>
+      <div class="login-err" id="loginErr">
+        <span style="width:4px;height:4px;border-radius:50%;background:#b91c1c;flex-shrink:0"></span>
+        Falsches Passwort
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="hdr">
+  <img src="assets/logo-energetics-wordmark-white.png" alt="Energetics" class="hdr-logo"/>
+  <div class="hdr-sep"></div>
+  <span class="hdr-title">Bewertungs-Dashboard</span>
+  <div class="hdr-right">
+    <span class="hdr-count" id="hdrCount"></span>
+    <button class="btn-logout" onclick="logout()">Abmelden</button>
+  </div>
+</header>
+
+<!-- Page -->
+<main class="page" id="mainContent" style="display:none">
+
+  <!-- KPI row -->
+  <div class="kpi-row" id="kpiRow">
+    <div class="kpi"><div class="kpi-accent"></div><span class="kpi-eyebrow">Bewertungen gesamt</span><div class="kpi-val" id="kpiTotal">—</div></div>
+    <div class="kpi"><div class="kpi-accent amber"></div><span class="kpi-eyebrow">Ø Gesamteindruck</span><div class="kpi-val" id="kpiMood">—<span class="kpi-unit">/ 5</span></div></div>
+    <div class="kpi"><div class="kpi-accent green"></div><span class="kpi-eyebrow">Weiterempfehlung</span><div class="kpi-val" id="kpiNps">—<span class="kpi-unit">%</span></div><div class="kpi-sub" id="kpiNpsSub"></div></div>
+    <div class="kpi"><div class="kpi-accent"></div><span class="kpi-eyebrow">Letzte Bewertung</span><div class="kpi-val" id="kpiLast" style="font-size:1.2rem">—</div><div class="kpi-sub" id="kpiLastSub"></div></div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="grid2">
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Gesamteindruck</span>
+        <span class="panel-meta" id="moodTotal"></span>
+      </div>
+      <div class="panel-body">
+        <div class="dist-list" id="moodDist"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">Weiterempfehlung</span>
+        <span class="panel-meta" id="recTotal"></span>
+      </div>
+      <div class="panel-body">
+        <div class="dist-list" id="recDist"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Category scores -->
+  <div class="panel">
+    <div class="panel-hdr">
+      <span class="panel-title">Kategorien — Durchschnittsnoten</span>
+      <span class="panel-meta">1 = Mangelhaft · 5 = Sehr Gut</span>
+    </div>
+    <div class="panel-body">
+      <div class="cat-score-list" id="catScores"></div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="panel">
+    <div class="tbl-toolbar">
+      <input class="tbl-search" id="tblSearch" type="text" placeholder="Suchen …" oninput="filterTable()"/>
+      <button class="btn-csv" onclick="exportCsv()">
+        <i data-lucide="download" style="width:13px;height:13px;stroke-width:2.5"></i>
+        CSV Export
+      </button>
+    </div>
+    <div class="panel-hdr" style="border-top:1px solid var(--border)">
+      <span class="panel-title">Alle Bewertungen</span>
+      <span class="panel-meta" id="tableCount"></span>
+    </div>
+    <div id="tableWrap">
+      <div class="loading"><div class="spinner"></div><span>Daten werden geladen …</span></div>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+const MOOD_SCORE = { 'Sehr Begeistert':5,'Begeistert':4,'Neutral':3,'Unzufrieden':2,'Mangelhaft':1 }
+const CAT_SCORE  = { 'Sehr Gut':5,'Gut':4,'Neutral':3,'Unzufrieden':2,'Mangelhaft':1 }
+const MOODS      = ['Sehr Begeistert','Begeistert','Neutral','Unzufrieden','Mangelhaft']
+const RECS       = ['Ja, definitiv','Vielleicht','Nein']
+const CATS       = [
+  { key:'kat_kommunikation',   label:'Kommunikation & Umgang' },
+  { key:'kat_qualitaet',       label:'Qualität' },
+  { key:'kat_termintreue',     label:'Termintreue' },
+  { key:'kat_kostensicherheit',label:'Kostensicherheit' },
+  { key:'kat_beratung',        label:'Fachliche Beratung' },
+]
+
+let password = sessionStorage.getItem('dash_pw') || ''
+let allData  = []
+let filtered = []
+
+// ── Auth ──
+function login() {
+  password = document.getElementById('pw').value
+  sessionStorage.setItem('dash_pw', password)
+  loadData()
+}
+function logout() {
+  sessionStorage.removeItem('dash_pw')
+  password = ''
+  document.getElementById('overlay').classList.remove('hidden')
+  document.getElementById('mainContent').style.display = 'none'
+  document.getElementById('pw').value = ''
+}
+
+// ── Data ──
+async function loadData() {
+  try {
+    const r = await fetch('/api/submissions', { headers: { 'x-dashboard-password': password } })
+    if (r.status === 401) {
+      document.getElementById('loginErr').classList.add('show')
+      sessionStorage.removeItem('dash_pw')
+      return
+    }
+    if (!r.ok) throw new Error('Server error')
+    const { submissions } = await r.json()
+    allData = submissions || []
+    filtered = [...allData]
+    document.getElementById('overlay').classList.add('hidden')
+    document.getElementById('mainContent').style.display = 'block'
+    render()
+    lucide.createIcons()
+  } catch(e) {
+    console.error(e)
+    document.getElementById('loginErr').classList.add('show')
+  }
+}
+
+// ── Stats ──
+function computeStats(data) {
+  const moodCounts = Object.fromEntries(MOODS.map(m => [m, 0]))
+  const recCounts  = Object.fromEntries(RECS.map(r => [r, 0]))
+  const catSums    = Object.fromEntries(CATS.map(c => [c.key, { sum:0, n:0 }]))
+  let moodSum = 0, moodN = 0
+
+  data.forEach(s => {
+    if (MOOD_SCORE[s.erfahrung]) { moodCounts[s.erfahrung]++; moodSum += MOOD_SCORE[s.erfahrung]; moodN++ }
+    if (recCounts[s.empfehlung] !== undefined) recCounts[s.empfehlung]++
+    CATS.forEach(c => { if (CAT_SCORE[s[c.key]]) { catSums[c.key].sum += CAT_SCORE[s[c.key]]; catSums[c.key].n++ } })
+  })
+
+  const catAvgs = Object.fromEntries(CATS.map(c => [c.key, catSums[c.key].n ? catSums[c.key].sum / catSums[c.key].n : null]))
+  const recTotal = RECS.reduce((a,r) => a + recCounts[r], 0)
+  const nps = recTotal ? Math.round(recCounts['Ja, definitiv'] / recTotal * 100) : null
+
+  return { moodCounts, moodSum, moodN, catAvgs, recCounts, recTotal, nps }
+}
+
+// ── Render ──
+function render() {
+  const s = computeStats(allData)
+  const total = allData.length
+
+  // KPIs
+  document.getElementById('hdrCount').textContent = total + ' Bewertungen'
+  document.getElementById('kpiTotal').textContent = total
+  document.getElementById('kpiMood').innerHTML = s.moodN ? (s.moodSum/s.moodN).toFixed(1)+'<span class="kpi-unit">/ 5</span>' : '—'
+  document.getElementById('kpiNps').innerHTML = s.nps !== null ? s.nps+'<span class="kpi-unit">%</span>' : '—'
+  document.getElementById('kpiNpsSub').textContent = s.nps !== null ? `${s.recCounts['Ja, definitiv']} von ${s.recTotal} empfehlen uns` : ''
+
+  if (allData.length) {
+    const last = new Date(allData[0].created_at)
+    document.getElementById('kpiLast').textContent = last.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})
+    document.getElementById('kpiLastSub').textContent = allData[0].name
+  }
+
+  // Mood dist
+  const moodMax = Math.max(...MOODS.map(m => s.moodCounts[m]), 1)
+  const moodTotal = MOODS.reduce((a,m) => a + s.moodCounts[m], 0)
+  document.getElementById('moodTotal').textContent = moodTotal + ' mit Angabe'
+  document.getElementById('moodDist').innerHTML = MOODS.map(m => {
+    const cnt = s.moodCounts[m]
+    const pct = moodTotal ? Math.round(cnt/moodTotal*100) : 0
+    const w   = moodMax ? Math.round(cnt/moodMax*100) : 0
+    return `<div class="dist-row">
+      <span class="dist-label"><span class="mood-dot md-${MOOD_SCORE[m]}"></span>${m}</span>
+      <div class="dist-track"><div class="dist-fill" style="width:${w}%"></div></div>
+      <span class="dist-count">${cnt}</span>
+    </div>`
+  }).join('')
+
+  // Rec dist
+  const recCls = { 'Ja, definitiv':'','Vielleicht':'amber','Nein':'red' }
+  document.getElementById('recTotal').textContent = s.recTotal + ' mit Angabe'
+  document.getElementById('recDist').innerHTML = RECS.map(r => {
+    const cnt = s.recCounts[r]
+    const pct = s.recTotal ? Math.round(cnt/s.recTotal*100) : 0
+    return `<div class="dist-row">
+      <span class="dist-label">${r}</span>
+      <div class="dist-track"><div class="dist-fill ${recCls[r]}" style="width:${pct}%"></div></div>
+      <span class="dist-count">${cnt}</span>
+    </div>`
+  }).join('')
+
+  // Category scores
+  document.getElementById('catScores').innerHTML = CATS.map(c => {
+    const avg = s.catAvgs[c.key]
+    const w = avg ? (avg/5*100).toFixed(1) : 0
+    return `<div class="cat-score-row">
+      <div>
+        <div class="cat-score-name">${c.label}</div>
+        <div class="cat-track"><div class="cat-fill" style="width:${w}%"></div></div>
+      </div>
+      <span class="cat-val">${avg ? avg.toFixed(1) : '—'}<span> / 5</span></span>
+    </div>`
+  }).join('')
+
+  renderTable()
+}
+
+// ── Table ──
+function renderTable() {
+  const wrap = document.getElementById('tableWrap')
+  document.getElementById('tableCount').textContent = filtered.length + ' Einträge'
+
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="empty"><h3>Keine Einträge</h3><p>Noch keine Bewertungen oder kein Suchergebnis.</p></div>'
+    return
+  }
+
+  const rowsHtml = filtered.map((s, i) => {
+    const ms = MOOD_SCORE[s.erfahrung]
+    const cats = CATS.map(c => CAT_SCORE[s[c.key]]).filter(Boolean)
+    const avgScore = cats.length ? (cats.reduce((a,b)=>a+b,0)/cats.length).toFixed(1) : null
+    const date = s.created_at ? new Date(s.created_at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}) : '—'
+    const recBadge = s.empfehlung === 'Ja, definitiv' ? 'badge-green' : s.empfehlung === 'Nein' ? 'badge-red' : 'badge-amber'
+
+    const detailCats = CATS.map(c => `
+      <div class="detail-cat">
+        <div class="detail-cat-name">${c.label.split(' ')[0]}</div>
+        <div class="detail-cat-val">${s[c.key] || '—'}</div>
+      </div>`).join('')
+
+    const detailTexts = [
+      { label:'Was hat gefallen', val: s.gefallen },
+      { label:'Was besser machen', val: s.besser },
+      { label:'Freitext', val: s.freitext },
+    ].map(t => `<div class="detail-text-box">
+      <div class="detail-text-label">${t.label}</div>
+      <div class="detail-text-content">${t.val ? t.val : '<span class="detail-text-empty">—</span>'}</div>
+    </div>`).join('')
+
+    return `
+    <tr class="data-row" onclick="toggleRow(${i})">
+      <td><i id="chev-${i}" data-lucide="chevron-down" style="width:14px;height:14px;stroke-width:2;vertical-align:middle;color:var(--gray)"></i></td>
+      <td><strong>${s.name}</strong></td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gray)">${s.bauvorhaben}</td>
+      <td><span class="mood-dot md-${ms}"></span>${s.erfahrung || '—'}</td>
+      <td>${avgScore ? `<strong>${avgScore}</strong><span style="color:var(--gray);font-size:11px"> / 5</span>` : '—'}</td>
+      <td>${s.empfehlung ? `<span class="badge ${recBadge}">${s.empfehlung}</span>` : '<span class="badge badge-gray">—</span>'}</td>
+      <td style="color:var(--gray)">${date}</td>
+    </tr>
+    <tr class="detail-row" id="detail-row-${i}">
+      <td colspan="7">
+        <div class="detail-inner" id="detail-${i}">
+          <div class="detail-grid">${detailCats}</div>
+          <div class="detail-text-grid">${detailTexts}</div>
+        </div>
+      </td>
+    </tr>`
+  }).join('')
+
+  wrap.innerHTML = `
+  <div class="tbl-wrap">
+  <table class="tbl">
+    <thead><tr>
+      <th style="width:32px"></th>
+      <th>Name</th><th>Bauvorhaben</th><th>Gesamteindruck</th>
+      <th>Ø Score</th><th>Empfehlung</th><th>Datum</th>
+    </tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  </div>`
+  lucide.createIcons()
+}
+
+function toggleRow(i) {
+  const det = document.getElementById('detail-' + i)
+  const chev = document.getElementById('chev-' + i)
+  const isOpen = det.classList.contains('open')
+  // close all
+  document.querySelectorAll('.detail-inner').forEach(d => d.classList.remove('open'))
+  document.querySelectorAll('[id^="chev-"]').forEach(c => c.classList.remove('open'))
+  if (!isOpen) { det.classList.add('open'); chev.classList.add('open') }
+}
+
+function filterTable() {
+  const q = document.getElementById('tblSearch').value.toLowerCase()
+  filtered = q ? allData.filter(s =>
+    [s.name,s.bauvorhaben,s.erfahrung,s.empfehlung,s.gefallen,s.besser,s.freitext]
+    .some(v => v && v.toLowerCase().includes(q))
+  ) : [...allData]
+  renderTable()
+}
+
+function exportCsv() {
+  const headers = ['Name','Datum','Bauvorhaben','Gesamteindruck','Kommunikation','Qualität','Termintreue','Kostensicherheit','Beratung','Was gefallen','Was besser','Empfehlung','Freitext','Einwilligung','Eingegangen']
+  const rows = allData.map(s => [
+    s.name, s.datum, s.bauvorhaben, s.erfahrung,
+    s.kat_kommunikation, s.kat_qualitaet, s.kat_termintreue, s.kat_kostensicherheit, s.kat_beratung,
+    s.gefallen, s.besser, s.empfehlung, s.freitext,
+    s.einwilligung_marketing ? 'Ja' : 'Nein',
+    s.created_at ? new Date(s.created_at).toLocaleString('de-DE') : ''
+  ].map(v => `"${(v||'').toString().replace(/"/g,'""')}"`))
+
+  const csv = [headers.map(h=>`"${h}"`).join(','), ...rows.map(r=>r.join(','))].join('\n')
+  const a = document.createElement('a')
+  a.href = 'data:text/csv;charset=utf-8,﻿' + encodeURIComponent(csv)
+  a.download = 'energetics-feedback-' + new Date().toISOString().split('T')[0] + '.csv'
+  a.click()
+}
+
+// ── Init ──
+if (password) loadData()
+lucide.createIcons()
+</script>
+</body>
+</html>

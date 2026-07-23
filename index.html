@@ -668,18 +668,68 @@ function validate(s) {
   return ok;
 }
 
-document.getElementById('btnNext').addEventListener('click', () => {
+document.getElementById('btnNext').addEventListener('click', async () => {
   if (!validate(cur)) return;
+
   if (cur === STEPS) {
-    document.getElementById('mainNav').style.display = 'none';
-    document.querySelectorAll('.panel').forEach(p => { p.classList.remove('on'); p.style.display = 'none'; });
-    document.getElementById('successScreen').classList.add('on');
-    for (let i = 1; i <= STEPS; i++) document.getElementById('pip' + i).className = 'pip done';
-    document.getElementById('progLabel').textContent = '✓';
+    const btn = document.getElementById('btnNext');
+    btn.disabled = true;
+    btn.className = 'btn btn-acc';
+    btn.innerHTML = 'Wird gespeichert … <i data-lucide="loader-2" style="width:13px;height:13px;stroke-width:2.5;animation:spin 1s linear infinite"></i>';
     lucide.createIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const payload = {
+      name:                   document.getElementById('name').value.trim(),
+      datum:                  document.getElementById('datum').value,
+      bauvorhaben:            document.getElementById('bauvorhaben').value.trim(),
+      erfahrung:              document.querySelector('input[name="erfahrung"]:checked')?.value || null,
+      kat_kommunikation:      document.querySelector('input[name="kat_komm"]:checked')?.value || null,
+      kat_qualitaet:          document.querySelector('input[name="kat_qual"]:checked')?.value || null,
+      kat_termintreue:        document.querySelector('input[name="kat_term"]:checked')?.value || null,
+      kat_kostensicherheit:   document.querySelector('input[name="kat_kost"]:checked')?.value || null,
+      kat_beratung:           document.querySelector('input[name="kat_berat"]:checked')?.value || null,
+      gefallen:               document.getElementById('gefallen').value.trim() || null,
+      besser:                 document.getElementById('besser').value.trim() || null,
+      empfehlung:             document.querySelector('input[name="empf"]:checked')?.value || null,
+      freitext:               document.getElementById('freitext').value.trim() || null,
+      einwilligung_marketing: document.querySelector('[name="einwilligung_marketing"]')?.checked || false,
+      nennung:                document.querySelector('[name="nennung"]:checked')?.value || null,
+      ds_ort:                 document.getElementById('ds-ort').value.trim() || null,
+      ds_unterschrift:        document.getElementById('ds-sign').value.trim() || null,
+    };
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('server');
+
+      document.getElementById('mainNav').style.display = 'none';
+      document.querySelectorAll('.panel').forEach(p => { p.classList.remove('on'); p.style.display = 'none'; });
+      document.getElementById('successScreen').classList.add('on');
+      for (let i = 1; i <= STEPS; i++) document.getElementById('pip' + i).className = 'pip done';
+      document.getElementById('progLabel').textContent = '✓';
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      btn.disabled = false;
+      btn.className = 'btn btn-acc';
+      btn.innerHTML = 'Absenden <i data-lucide="send" style="width:13px;height:13px;stroke-width:2.5"></i>';
+      lucide.createIcons();
+      let errEl = document.getElementById('submit-err');
+      if (!errEl) {
+        errEl = document.createElement('p');
+        errEl.id = 'submit-err';
+        errEl.style.cssText = 'color:#b91c1c;font-size:12px;padding:0 36px 12px;display:flex;align-items:center;gap:6px';
+        errEl.innerHTML = '<span style="width:4px;height:4px;border-radius:50%;background:#b91c1c;display:inline-block;flex-shrink:0"></span>Fehler beim Speichern. Bitte erneut versuchen.';
+        document.getElementById('mainNav').insertAdjacentElement('afterend', errEl);
+      }
+    }
     return;
   }
+
   cur++;
   showStep(cur);
 });
