@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kunden Feedback – Energetics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── Design tokens (verbatim from src/index.css) ── */
+:root {
+  --brand-dark:    #141619;
+  --brand-darker:  #191919;
+  --brand-light:   #eef0ea;
+  --brand-accent:  #a18568;
+  --brand-gray:    #666666;
+  --brand-border:  #d5d6d0;
+  --cream-50:      #f6f7f3;
+  --cream-100:     #eef0ea;
+  --cream-200:     #e2e5da;
+  --ink-900:       #0c0d0f;
+  --ink-600:       #2c3035;
+  --tan-700:       #6e5836;
+  --tan-300:       #c2a98c;
+  --tan-100:       #e8dac0;
+  --font-display:  'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:     'Inter', ui-sans-serif, system-ui, sans-serif;
+  --ease-expo:     cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-brand:    cubic-bezier(0.7, 0, 0.3, 1);
+  --shadow-sm:     0 1px 2px rgba(20,22,25,.06);
+  --shadow-md:     0 6px 18px rgba(20,22,25,.06);
+  --shadow-lg:     0 18px 44px rgba(20,22,25,.10);
+  --r-sm: 2px;
+  --r-md: 4px;
+  --r-lg: 8px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  font-size: 16px;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+/* ── Typography ── */
+h1,h2,h3,h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: inherit;
+  text-wrap: balance;
+}
+
+/* ── Header ── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--brand-dark);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 24px;
+}
+.header-inner {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+.header-tag {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255,255,255,.4);
+}
+
+/* ── Page layout ── */
+.page {
+  max-width: 700px;
+  margin-inline: auto;
+  padding: 40px 24px 80px;
+}
+
+/* ── Progress ── */
+.progress-wrap { margin-bottom: 32px; }
+
+.progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--brand-gray);
+}
+.eyebrow::before { content: '// '; }
+
+.step-count {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-gray);
+  letter-spacing: 0.05em;
+}
+
+.track {
+  height: 2px;
+  background: var(--brand-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.track-fill {
+  height: 100%;
+  background: var(--brand-accent);
+  border-radius: 999px;
+  transition: width .6s var(--ease-expo);
+}
+
+.pips {
+  display: flex;
+  gap: 4px;
+}
+.pip {
+  flex: 1;
+  height: 2px;
+  background: var(--brand-border);
+  border-radius: 999px;
+  transition: background .4s var(--ease-expo);
+}
+.pip.done   { background: var(--brand-accent); }
+.pip.active { background: var(--brand-dark); }
+
+/* ── Card ── */
+.card {
+  background: #fff;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.card-top {
+  height: 3px;
+  background: var(--brand-dark);
+}
+.card-body { padding: 40px 36px 32px; }
+
+@media(max-width:520px){
+  .card-body { padding: 28px 20px 24px; }
+}
+
+.step-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--brand-accent);
+  margin-bottom: 10px;
+  display: block;
+}
+.step-eyebrow::before { content: '// '; }
+
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 8px;
+  color: var(--brand-dark);
+}
+
+.card-sub {
+  font-size: 14px;
+  color: var(--brand-gray);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+/* ── Field ── */
+.field { margin-bottom: 20px; }
+.field:last-child { margin-bottom: 0; }
+
+.label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--brand-gray);
+  margin-bottom: 8px;
+}
+.label .opt {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 10px;
+}
+
+input[type=text],
+input[type=date],
+textarea {
+  width: 100%;
+  padding: 13px 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--brand-dark);
+  background: var(--cream-50);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-md);
+  outline: none;
+  transition: border-color .2s, background .2s;
+  line-height: 1.5;
+}
+input[type=text]:focus,
+input[type=date]:focus,
+textarea:focus {
+  border-color: var(--brand-dark);
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 96px; }
+input[type=date] { cursor: pointer; }
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media(max-width:480px){ .row2{ grid-template-columns:1fr } }
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: var(--brand-border);
+  margin: 28px 0;
+}
+
+/* ── Mood grid (Step 2) ── */
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 8px;
+}
+@media(max-width:440px){ .mood-grid{ grid-template-columns: repeat(3,1fr) } }
+
+.mood-card { position: relative; cursor: pointer; }
+.mood-card input { position: absolute; opacity:0; width:0; height:0; }
+
+.mood-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 8px 16px;
+  background: var(--cream-50);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-md);
+  transition: all .2s var(--ease-expo);
+  user-select: none;
+}
+.mood-icon {
+  color: var(--brand-gray);
+  transition: color .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mood-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--brand-gray);
+  text-align: center;
+  line-height: 1.3;
+  transition: color .2s;
+}
+
+.mood-card:hover .mood-body {
+  border-color: var(--brand-accent);
+  background: var(--tan-100);
+}
+.mood-card:hover .mood-icon { color: var(--brand-accent); }
+.mood-card:hover .mood-label { color: var(--tan-700); }
+
+.mood-card input:checked + .mood-body {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+.mood-card input:checked + .mood-body .mood-icon { color: #fff; }
+.mood-card input:checked + .mood-body .mood-label { color: rgba(255,255,255,.7); }
+
+/* ── Category ratings (Step 3) ── */
+.cat-list { display: flex; flex-direction: column; gap: 20px; }
+
+.cat-row {}
+.cat-name {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-dark);
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.rating-row {
+  display: flex;
+  gap: 6px;
+}
+
+.r-pill { position: relative; flex: 1; cursor: pointer; }
+.r-pill input { position: absolute; opacity:0; width:0; height:0; }
+
+.r-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 4px;
+  background: var(--cream-50);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-sm);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--brand-gray);
+  text-align: center;
+  line-height: 1.2;
+  transition: all .15s var(--ease-expo);
+  user-select: none;
+}
+
+.r-pill:hover .r-inner {
+  border-color: var(--brand-dark);
+  background: var(--cream-200);
+  color: var(--brand-dark);
+}
+
+.r-pill input:checked + .r-inner {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
+}
+
+/* ── Recommendation (Step 4) ── */
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+}
+
+.rec-card { position: relative; cursor: pointer; }
+.rec-card input { position: absolute; opacity:0; width:0; height:0; }
+
+.rec-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 10px 18px;
+  background: var(--cream-50);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-md);
+  transition: all .2s var(--ease-expo);
+  user-select: none;
+}
+.rec-icon {
+  color: var(--brand-gray);
+  transition: color .2s;
+}
+.rec-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--brand-gray);
+  text-align: center;
+  transition: color .2s;
+}
+
+.rec-card:hover .rec-body {
+  border-color: var(--brand-accent);
+  background: var(--tan-100);
+}
+.rec-card:hover .rec-icon { color: var(--brand-accent); }
+.rec-card:hover .rec-label { color: var(--tan-700); }
+
+.rec-card input:checked + .rec-body {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+.rec-card input:checked + .rec-body .rec-icon { color: #fff; }
+.rec-card input:checked + .rec-body .rec-label { color: rgba(255,255,255,.7); }
+
+/* ── Consent toggle (Step 5 & 6) ── */
+.toggle-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--cream-50);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: all .2s var(--ease-expo);
+  margin-bottom: 10px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.toggle-block:last-child { margin-bottom: 0; }
+.toggle-block:hover { border-color: var(--brand-accent); background: var(--tan-100); }
+.toggle-block.on { background: var(--brand-dark); border-color: var(--brand-dark); }
+
+.toggle-box {
+  width: 18px; height: 18px; min-width: 18px;
+  background: #fff;
+  border: 1.5px solid var(--brand-border);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: transparent;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all .2s;
+}
+.toggle-block.on .toggle-box {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: #fff;
+}
+.toggle-block.on .toggle-box svg { display: block; }
+
+.toggle-text {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--brand-dark);
+  transition: color .2s;
+}
+.toggle-block.on .toggle-text { color: rgba(255,255,255,.85); }
+.toggle-text strong { font-weight: 600; }
+
+/* naming (radio style = single select) */
+.naming-list { display: flex; flex-direction: column; gap: 6px; }
+
+/* ── Legal ── */
+.legal-box {
+  background: var(--cream-50);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-md);
+  padding: 20px;
+}
+.legal-box p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--brand-gray);
+  margin-bottom: 10px;
+}
+.legal-box p:last-child { margin-bottom: 0; }
+.legal-box strong { color: var(--brand-dark); font-weight: 600; }
+
+.widerruf {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--brand-gray);
+  margin-top: 16px;
+  padding-left: 14px;
+  border-left: 2px solid var(--brand-border);
+}
+.widerruf a { color: var(--brand-dark); }
+
+/* ── Validation ── */
+.err {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b91c1c;
+}
+.err.show { display: flex; }
+.err-dot {
+  width: 4px; height: 4px; min-width: 4px;
+  border-radius: 50%;
+  background: #b91c1c;
+  margin-top: 1px;
+}
+
+/* ── Nav bar ── */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 36px 24px;
+  border-top: 1px solid var(--brand-border);
+}
+@media(max-width:520px){ .nav{ padding: 16px 20px 20px } }
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  border: none;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all .2s var(--ease-expo);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--brand-gray);
+  padding: 11px 0;
+  border-bottom: 1px solid transparent;
+}
+.btn-ghost:hover { color: var(--brand-dark); border-bottom-color: var(--brand-dark); }
+
+.btn-dark {
+  background: var(--brand-dark);
+  color: #fff;
+  padding: 13px 24px;
+}
+.btn-dark:hover { background: var(--ink-600); }
+
+.btn-accent {
+  background: var(--brand-accent);
+  color: #fff;
+  padding: 13px 24px;
+}
+.btn-accent:hover { background: var(--tan-700); }
+
+/* ── Step animation ── */
+.step-panel { display: none; animation: slide-up .35s var(--ease-expo) both; }
+.step-panel.active { display: block; }
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Success ── */
+.success {
+  display: none;
+  padding: 60px 36px;
+  text-align: center;
+  animation: slide-up .4s var(--ease-expo) both;
+}
+.success.show { display: block; }
+
+.success-mark {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--brand-dark);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px;
+  color: #fff;
+}
+.success-logo {
+  height: 28px;
+  width: auto;
+  margin: 0 auto 28px;
+  opacity: .25;
+  display: block;
+}
+.success-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.success-sub {
+  font-size: 14px;
+  color: var(--brand-gray);
+  line-height: 1.7;
+}
+.success-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 20px 0;
+  color: var(--brand-accent);
+}
+.success-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--brand-gray);
+  margin-top: 32px;
+}
+.success-eyebrow::before { content: '// '; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <img src="assets/logo-energetics-wordmark-white.png" alt="Energetics" class="logo"/>
+    <span class="header-tag">Kunden Feedback</span>
+  </div>
+</header>
+
+<!-- Page -->
+<div class="page">
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="eyebrow" id="stepEyebrow">Ihre Angaben</span>
+      <span class="step-count" id="stepCount">01 / 06</span>
+    </div>
+    <div class="track"><div class="track-fill" id="trackFill" style="width:16.67%"></div></div>
+    <div class="pips" id="pips"></div>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+
+    <!-- STEP 1 -->
+    <div class="step-panel active" data-step="1">
+      <div class="card-top"></div>
+      <div class="card-body">
+        <span class="step-eyebrow">Stammdaten</span>
+        <h2 class="card-title">Kunden Feedback</h2>
+        <p class="card-sub">Wir freuen uns auf Ihre ehrliche Bewertung unserer gemeinsamen Arbeit.</p>
+
+        <div class="row2">
+          <div class="field">
+            <label class="label" for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Vor- und Nachname" autocomplete="name"/>
+            <div class="err" id="e-name"><span class="err-dot"></span>Bitte geben Sie Ihren Namen ein.</div>
+          </div>
+          <div class="field">
+            <label class="label" for="datum">Datum</label>
+            <input type="date" id="datum" name="datum"/>
+            <div class="err" id="e-datum"><span class="err-dot"></span>Bitte wählen Sie ein Datum.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="bauvorhaben">Bauvorhaben</label>
+          <input type="text" id="bauvorhaben" name="bauvorhaben" placeholder="Bezeichnung oder Adresse des Projekts"/>
+          <div class="err" id="e-bauvorhaben"><span class="err-dot"></span>Bitte geben Sie das Bauvorhaben an.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-panel" data-step="2">
+      <div class="card-top"></div>
+      <div class="card-body">
+        <span class="step-eyebrow">Gesamteindruck</span>
+        <h2 class="card-title">Wie würden Sie Ihre Erfahrung beschreiben?</h2>
+        <p class="card-sub">Wählen Sie die Aussage, die Ihre Erfahrung am besten beschreibt.</p>
+
+        <div class="mood-grid">
+          <label class="mood-card">
+            <input type="radio" name="erfahrung" value="Sehr Begeistert"/>
+            <div class="mood-body">
+              <span class="mood-icon"><i data-lucide="sparkles" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+              <span class="mood-label">Sehr Begeistert</span>
+            </div>
+          </label>
+          <label class="mood-card">
+            <input type="radio" name="erfahrung" value="Begeistert"/>
+            <div class="mood-body">
+              <span class="mood-icon"><i data-lucide="smile" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+              <span class="mood-label">Begeistert</span>
+            </div>
+          </label>
+          <label class="mood-card">
+            <input type="radio" name="erfahrung" value="Neutral"/>
+            <div class="mood-body">
+              <span class="mood-icon"><i data-lucide="meh" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+              <span class="mood-label">Neutral</span>
+            </div>
+          </label>
+          <label class="mood-card">
+            <input type="radio" name="erfahrung" value="Unzufrieden"/>
+            <div class="mood-body">
+              <span class="mood-icon"><i data-lucide="frown" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+              <span class="mood-label">Unzufrieden</span>
+            </div>
+          </label>
+          <label class="mood-card">
+            <input type="radio" name="erfahrung" value="Mangelhaft"/>
+            <div class="mood-body">
+              <span class="mood-icon"><i data-lucide="cloud-rain" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+              <span class="mood-label">Mangelhaft</span>
+            </div>
+          </label>
+        </div>
+        <div class="err" id="e-erfahrung" style="margin-top:12px"><span class="err-dot"></span>Bitte wählen Sie eine Option.</div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-panel" data-step="3">
+      <div class="card-top"></div>
+      <div class="card-body">
+        <span class="step-eyebrow">Detailbewertung</span>
+        <h2 class="card-title">Einzelne Leistungen</h2>
+        <p class="card-sub">Bewerten Sie jeden Bereich – von Sehr Gut bis Mangelhaft.</p>
+
+        <div class="cat-list">
+          <div class="cat-row">
+            <div class="cat-name">Kommunikation &amp; Umgang</div>
+            <div class="rating-row">
+              <label class="r-pill"><input type="radio" name="kat_kommunikation" value="Sehr Gut"/><div class="r-inner">Sehr Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kommunikation" value="Gut"/><div class="r-inner">Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kommunikation" value="Neutral"/><div class="r-inner">Neutral</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kommunikation" value="Unzufrieden"/><div class="r-inner">Unzufrieden</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kommunikation" value="Mangelhaft"/><div class="r-inner">Mangelhaft</div></label>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-name">Qualität</div>
+            <div class="rating-row">
+              <label class="r-pill"><input type="radio" name="kat_qualitaet" value="Sehr Gut"/><div class="r-inner">Sehr Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_qualitaet" value="Gut"/><div class="r-inner">Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_qualitaet" value="Neutral"/><div class="r-inner">Neutral</div></label>
+              <label class="r-pill"><input type="radio" name="kat_qualitaet" value="Unzufrieden"/><div class="r-inner">Unzufrieden</div></label>
+              <label class="r-pill"><input type="radio" name="kat_qualitaet" value="Mangelhaft"/><div class="r-inner">Mangelhaft</div></label>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-name">Termintreue</div>
+            <div class="rating-row">
+              <label class="r-pill"><input type="radio" name="kat_termintreue" value="Sehr Gut"/><div class="r-inner">Sehr Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_termintreue" value="Gut"/><div class="r-inner">Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_termintreue" value="Neutral"/><div class="r-inner">Neutral</div></label>
+              <label class="r-pill"><input type="radio" name="kat_termintreue" value="Unzufrieden"/><div class="r-inner">Unzufrieden</div></label>
+              <label class="r-pill"><input type="radio" name="kat_termintreue" value="Mangelhaft"/><div class="r-inner">Mangelhaft</div></label>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-name">Kostensicherheit</div>
+            <div class="rating-row">
+              <label class="r-pill"><input type="radio" name="kat_kostensicherheit" value="Sehr Gut"/><div class="r-inner">Sehr Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kostensicherheit" value="Gut"/><div class="r-inner">Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kostensicherheit" value="Neutral"/><div class="r-inner">Neutral</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kostensicherheit" value="Unzufrieden"/><div class="r-inner">Unzufrieden</div></label>
+              <label class="r-pill"><input type="radio" name="kat_kostensicherheit" value="Mangelhaft"/><div class="r-inner">Mangelhaft</div></label>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-name">Fachliche Beratung</div>
+            <div class="rating-row">
+              <label class="r-pill"><input type="radio" name="kat_beratung" value="Sehr Gut"/><div class="r-inner">Sehr Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_beratung" value="Gut"/><div class="r-inner">Gut</div></label>
+              <label class="r-pill"><input type="radio" name="kat_beratung" value="Neutral"/><div class="r-inner">Neutral</div></label>
+              <label class="r-pill"><input type="radio" name="kat_beratung" value="Unzufrieden"/><div class="r-inner">Unzufrieden</div></label>
+              <label class="r-pill"><input type="radio" name="kat_beratung" value="Mangelhaft"/><div class="r-inner">Mangelhaft</div></label>
+            </div>
+          </div>
+        </div>
+        <div class="err" id="e-kategorien" style="margin-top:16px"><span class="err-dot"></span>Bitte bewerten Sie alle Kategorien.</div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step-panel" data-step="4">
+      <div class="card-top"></div>
+      <div class="card-body">
+        <span class="step-eyebrow">Ihr Feedback</span>
+        <h2 class="card-title">Was möchten Sie uns mitteilen?</h2>
+        <p class="card-sub">Ihre Rückmeldung hilft uns, kontinuierlich besser zu werden.</p>
+
+        <div class="row2">
+          <div class="field">
+            <label class="label" for="gefallen">Was hat Ihnen am meisten an der Zusammenarbeit gefallen?</label>
+            <textarea id="gefallen" name="gefallen" placeholder="Ihre Antwort …"></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="verbesserung">Was können wir noch besser machen?</label>
+            <textarea id="verbesserung" name="verbesserung" placeholder="Ihre Antwort …"></textarea>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label class="label" style="margin-bottom:12px">Würden Sie uns weiterempfehlen?</label>
+          <div class="rec-grid">
+            <label class="rec-card">
+              <input type="radio" name="empfehlung" value="Ja, definitiv"/>
+              <div class="rec-body">
+                <span class="rec-icon"><i data-lucide="thumbs-up" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+                <span class="rec-label">Ja, definitiv</span>
+              </div>
+            </label>
+            <label class="rec-card">
+              <input type="radio" name="empfehlung" value="Vielleicht"/>
+              <div class="rec-body">
+                <span class="rec-icon"><i data-lucide="help-circle" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+                <span class="rec-label">Vielleicht</span>
+              </div>
+            </label>
+            <label class="rec-card">
+              <input type="radio" name="empfehlung" value="Nein"/>
+              <div class="rec-body">
+                <span class="rec-icon"><i data-lucide="thumbs-down" style="width:22px;height:22px;stroke-width:1.5"></i></span>
+                <span class="rec-label">Nein</span>
+              </div>
+            </label>
+          </div>
+          <div class="err" id="e-empfehlung" style="margin-top:8px"><span class="err-dot"></span>Bitte wählen Sie eine Option.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label class="label" for="freitext">Weitere Anmerkungen <span class="opt">(optional)</span></label>
+          <textarea id="freitext" name="freitext" placeholder="Alles, was Sie uns noch mitteilen möchten …"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step-panel" data-step="5">
+      <div class="card-top"></div>
+      <div class="card-body">
+        <span class="step-eyebrow">Einwilligung</span>
+        <h2 class="card-title">Darf Ihr Feedback veröffentlicht werden?</h2>
+        <p class="card-sub">Alle Felder sind freiwillig. Ihre Einwilligung kann jederzeit widerrufen werden.</p>
+
+        <div class="field">
+          <label class="label">Einwilligungserklärung</label>
+          <div class="toggle-block" id="tb-marketing" onclick="toggle(this)">
+            <div class="toggle-box"><i data-lucide="check" style="width:12px;height:12px;stroke-width:3"></i></div>
+            <p class="toggle-text"><strong>Ja, ich bin einverstanden</strong>, dass Energetics mein Feedback für Marketing- und PR-Zwecke auf der Website sowie auf Social-Media-Kanälen (LinkedIn, Instagram, Facebook) veröffentlicht.</p>
+            <input type="checkbox" name="einwilligung_marketing" style="display:none"/>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Wie dürfen wir Sie nennen? <span class="opt">(optional)</span></label>
+          <div class="naming-list">
+            <div class="toggle-block" id="tb-n1" onclick="toggleNaming(this,'n1')">
+              <div class="toggle-box"><i data-lucide="check" style="width:12px;height:12px;stroke-width:3"></i></div>
+              <p class="toggle-text">Mit vollständigem Vor- und Nachnamen sowie Position / Firma</p>
+              <input type="checkbox" name="nennung" value="vollstaendig" style="display:none"/>
+            </div>
+            <div class="toggle-block" id="tb-n2" onclick="toggleNaming(this,'n2')">
+              <div class="toggle-box"><i data-lucide="check" style="width:12px;height:12px;stroke-width:3"></i></div>
+              <p class="toggle-text">Nur mit Vornamen und Anfangsbuchstaben (z. B. „Max M.")</p>
+              <input type="checkbox" name="nennung" value="vorname_initial" style="display:none"/>
+            </div>
+            <div class="toggle-block" id="tb-n3" onclick="toggleNaming(this,'n3')">
+              <div class="toggle-box"><i data-lucide="check" style="width:12px;height:12px;stroke-width:3"></i></div>
+              <p class="toggle-text">Komplett anonymisiert (z. B. „Kunde aus der Baubranche")</p>
+              <input type="checkbox" name="nennung" value="anonym" style="display:none"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Porträtfoto / Firmenlogo <span class="opt">(optional)</span></label>
+          <div class="toggle-block" id="tb-foto" onclick="toggle(this)">
+            <div class="toggle-box"><i data-lucide="check" style="width:12px;height:12px;stroke-width:3"></i></div>
+            <p class="toggle-text">Ich bin einverstanden, dass ein von mir bereitgestelltes Porträtfoto oder Firmenlogo veröffentlicht wird.</p>
+            <input type="checkbox" name="foto_logo" style="display:none"/>
+          </div>
+        </div>
+
+        <div class="widerruf">
+          <strong style="color:var(--brand-dark)">Widerrufsrecht:</strong> Diese Einwilligung ist freiwillig und kann jederzeit per E-Mail an <a href="mailto:info@energetics-bau.de">info@energetics-bau.de</a> widerrufen werden.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step-panel" data-step="6">
+      <div class="card-top"></div>
+      <div class="card-body">
+        <span class="step-eyebrow">Datenschutz</span>
+        <h2 class="card-title">Datenschutzerklärung</h2>
+        <p class="card-sub">Gemäß Art. 13 DSGVO informieren wir Sie über die Verarbeitung Ihrer Daten.</p>
+
+        <div class="legal-box">
+          <p><strong>1. Verantwortlicher:</strong> Energetics, info@energetics-bau.de</p>
+          <p><strong>2. Daten &amp; Zweck:</strong> Feedback, Name, Firma und ggf. Foto/Logo für Referenzmarketing auf Website und Social Media.</p>
+          <p><strong>3. Rechtsgrundlage:</strong> Freiwillige Einwilligung gem. Art. 6 Abs. 1 lit. a DSGVO.</p>
+          <p><strong>4. Empfänger:</strong> Daten sind weltweit abrufbar, ggf. auf Servern außerhalb der EU.</p>
+          <p><strong>5. Speicherdauer:</strong> Bis auf Widerruf oder Wegfall des Marketingzwecks.</p>
+          <p><strong>6. Ihre Rechte:</strong> Auskunft, Berichtigung, Löschung, Einschränkung, Widerruf und Beschwerderecht.</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <div class="toggle-block" id="tb-dsgvo" onclick="toggle(this)">
+            <div class="toggle-box"><i data-lucide="check" style="width:12px;height:12px;stroke-width:3"></i></div>
+            <p class="toggle-text">Ich habe die Datenschutzerklärung gelesen und stimme der Verarbeitung meiner Daten gemäß Art. 13 DSGVO zu.</p>
+            <input type="checkbox" id="cb-dsgvo" name="datenschutz" style="display:none"/>
+          </div>
+          <div class="err" id="e-dsgvo" style="margin-top:8px"><span class="err-dot"></span>Bitte bestätigen Sie die Datenschutzerklärung.</div>
+        </div>
+
+        <div class="row2" style="margin-top:4px">
+          <div class="field">
+            <label class="label" for="ds-ort">Datum &amp; Ort</label>
+            <input type="text" id="ds-ort" name="ds_ort" placeholder="z. B. München, 23.07.2026"/>
+          </div>
+          <div class="field">
+            <label class="label" for="ds-sign">Unterschrift <span class="opt">(Name als Bestätigung)</span></label>
+            <input type="text" id="ds-sign" name="ds_unterschrift" placeholder="Vor- und Nachname"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav" id="mainNav">
+      <button class="btn btn-ghost" id="btnBack" style="visibility:hidden" type="button">
+        <i data-lucide="arrow-left" style="width:14px;height:14px;stroke-width:2"></i>
+        Zurück
+      </button>
+      <button class="btn btn-dark" id="btnNext" type="button">
+        Weiter
+        <i data-lucide="arrow-right" style="width:14px;height:14px;stroke-width:2"></i>
+      </button>
+    </div>
+
+    <!-- Success -->
+    <div class="success" id="successScreen">
+      <img src="assets/logo-energetics-mark-green.png" alt="" class="success-logo"/>
+      <div class="success-mark">
+        <i data-lucide="check" style="width:28px;height:28px;stroke-width:2.5"></i>
+      </div>
+      <div class="success-stars">
+        <i data-lucide="star" style="width:18px;height:18px;fill:currentColor;stroke:none"></i>
+        <i data-lucide="star" style="width:18px;height:18px;fill:currentColor;stroke:none"></i>
+        <i data-lucide="star" style="width:18px;height:18px;fill:currentColor;stroke:none"></i>
+        <i data-lucide="star" style="width:18px;height:18px;fill:currentColor;stroke:none"></i>
+        <i data-lucide="star" style="width:18px;height:18px;fill:currentColor;stroke:none"></i>
+      </div>
+      <h2 class="success-title">Vielen Dank!</h2>
+      <p class="success-sub">Ihre Bewertung wurde erfolgreich übermittelt.<br/>Wir schätzen Ihr Vertrauen und Ihre Zeit sehr.</p>
+      <span class="success-eyebrow">Energetics</span>
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /page -->
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+const STEPS = 6;
+const LABELS = ['Ihre Angaben','Gesamteindruck','Detailbewertung','Ihr Feedback','Einwilligung','Datenschutz'];
+let cur = 1;
+
+// Build pips
+const pipsEl = document.getElementById('pips');
+for(let i=1;i<=STEPS;i++){
+  const d=document.createElement('div');
+  d.className='pip'+(i===1?' active':'');
+  d.id='pip'+i;
+  pipsEl.appendChild(d);
+}
+
+function pad(n){ return n<10?'0'+n:n; }
+
+function render(){
+  document.getElementById('trackFill').style.width=(cur/STEPS*100)+'%';
+  document.getElementById('stepEyebrow').textContent=LABELS[cur-1];
+  document.getElementById('stepCount').textContent=pad(cur)+' / '+pad(STEPS);
+  for(let i=1;i<=STEPS;i++){
+    const p=document.getElementById('pip'+i);
+    p.className='pip'+(i<cur?' done':i===cur?' active':'');
+  }
+  const back=document.getElementById('btnBack');
+  const next=document.getElementById('btnNext');
+  back.style.visibility=cur>1?'visible':'hidden';
+  if(cur===STEPS){
+    next.className='btn btn-accent';
+    next.innerHTML='Absenden <i data-lucide="send" style="width:14px;height:14px;stroke-width:2"></i>';
+  } else {
+    next.className='btn btn-dark';
+    next.innerHTML='Weiter <i data-lucide="arrow-right" style="width:14px;height:14px;stroke-width:2"></i>';
+  }
+  lucide.createIcons();
+}
+
+function showStep(n){
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  const el=document.querySelector('[data-step="'+n+'"]');
+  if(el) el.classList.add('active');
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showErr(id,show){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.classList.toggle('show',show);
+}
+
+function validate(s){
+  let ok=true;
+  if(s===1){
+    const n=document.getElementById('name').value.trim();
+    const d=document.getElementById('datum').value;
+    const b=document.getElementById('bauvorhaben').value.trim();
+    showErr('e-name',!n); if(!n) ok=false;
+    showErr('e-datum',!d); if(!d) ok=false;
+    showErr('e-bauvorhaben',!b); if(!b) ok=false;
+  }
+  if(s===2){
+    const v=document.querySelector('input[name="erfahrung"]:checked');
+    showErr('e-erfahrung',!v); if(!v) ok=false;
+  }
+  if(s===3){
+    const cats=['kat_kommunikation','kat_qualitaet','kat_termintreue','kat_kostensicherheit','kat_beratung'];
+    const miss=cats.some(c=>!document.querySelector('input[name="'+c+'"]:checked'));
+    showErr('e-kategorien',miss); if(miss) ok=false;
+  }
+  if(s===4){
+    const v=document.querySelector('input[name="empfehlung"]:checked');
+    showErr('e-empfehlung',!v); if(!v) ok=false;
+  }
+  if(s===6){
+    const v=document.getElementById('cb-dsgvo').checked;
+    showErr('e-dsgvo',!v); if(!v) ok=false;
+  }
+  return ok;
+}
+
+document.getElementById('btnNext').addEventListener('click',()=>{
+  if(!validate(cur)) return;
+  if(cur===STEPS){
+    document.getElementById('mainNav').style.display='none';
+    document.querySelectorAll('.step-panel').forEach(p=>{ p.classList.remove('active'); p.style.display='none'; });
+    document.getElementById('successScreen').classList.add('show');
+    document.getElementById('trackFill').style.width='100%';
+    for(let i=1;i<=STEPS;i++) document.getElementById('pip'+i).className='pip done';
+    document.getElementById('stepEyebrow').textContent='Abgeschlossen';
+    document.getElementById('stepCount').textContent='';
+    lucide.createIcons();
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  cur++;
+  showStep(cur);
+});
+
+document.getElementById('btnBack').addEventListener('click',()=>{
+  if(cur>1){ cur--; showStep(cur); }
+});
+
+// Toggle consent blocks
+function toggle(block){
+  const inp=block.querySelector('input[type=checkbox]');
+  inp.checked=!inp.checked;
+  block.classList.toggle('on', inp.checked);
+}
+
+// Naming: single-select
+const namingIds=['tb-n1','tb-n2','tb-n3'];
+function toggleNaming(block, id){
+  const wasOn=block.classList.contains('on');
+  namingIds.forEach(nid=>{
+    const el=document.getElementById(nid);
+    el.classList.remove('on');
+    el.querySelector('input').checked=false;
+  });
+  if(!wasOn){
+    block.classList.add('on');
+    block.querySelector('input').checked=true;
+  }
+}
+
+// Set today's date
+document.getElementById('datum').value=new Date().toISOString().split('T')[0];
+
+// Init Lucide
+lucide.createIcons();
+render();
+</script>
+</body>
+</html>
